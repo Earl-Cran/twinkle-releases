@@ -7,8 +7,6 @@
 set -euo pipefail
 
 REPO="Earl-Cran/twinkle-releases"
-# Where Twinkle was published before it moved; only used if the new address isn't ready.
-OLD_REPO="Earl-Cran/twinkle"
 
 if [ "$(uname -s)" != "Darwin" ]; then
   echo "Twinkle is a Mac app, so this only works on a Mac." >&2
@@ -16,8 +14,7 @@ if [ "$(uname -s)" != "Darwin" ]; then
 fi
 
 echo "Finding the latest Twinkle..."
-MANIFEST="$(curl -fsSL "https://raw.githubusercontent.com/${REPO}/main/latest.json" 2>/dev/null \
-  || curl -fsSL "https://raw.githubusercontent.com/${OLD_REPO}/main/latest.json" 2>/dev/null || true)"
+MANIFEST="$(curl -fsSL "https://raw.githubusercontent.com/${REPO}/main/latest.json" 2>/dev/null || true)"
 VERSION="$(printf '%s\n' "${MANIFEST}" | sed -n 's/^ *"version": *"\([^"]*\)".*/\1/p' | head -n 1)"
 URL="$(printf '%s\n' "${MANIFEST}" | sed -n 's/^ *"url": *"\([^"]*\)".*/\1/p' | head -n 1)"
 if [ -z "${VERSION}" ] || [ -z "${URL}" ]; then
@@ -26,7 +23,6 @@ if [ -z "${VERSION}" ] || [ -z "${URL}" ]; then
 fi
 case "${URL}" in
   "https://raw.githubusercontent.com/${REPO}/"*|"https://github.com/${REPO}/"*) ;;
-  "https://raw.githubusercontent.com/${OLD_REPO}/"*|"https://github.com/${OLD_REPO}/"*) ;;
   *) echo "The download link doesn't point at the Twinkle repository, so stopping." >&2; exit 1 ;;
 esac
 
